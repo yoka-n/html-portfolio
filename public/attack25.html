@@ -226,6 +226,19 @@
 
     let activePlayer = null;
 
+    const sounds = {
+      red: new Audio("../assets/sounds/red.wav"),
+      green: new Audio("../assets/sounds/green.wav"),
+      blue: new Audio("../assets/sounds/blue.wav"),
+      white: new Audio("../assets/sounds/white.wav"),
+    };
+
+    function playColorSound(color) {
+      const sound = sounds[color];
+      sound.currentTime = 0;
+      sound.play().catch(() => {});
+    }
+
     function buildBoard() {
       board.innerHTML = "";
       for (let i = 1; i <= PANEL_COUNT; i++) {
@@ -265,20 +278,20 @@
         message.textContent = "先に正解したプレイヤーを選んでください。";
         return;
       }
+      const color = activePlayer;
       panel.classList.add("taken");
-      panel.dataset.owner = activePlayer;
-      scoreEls[activePlayer].textContent = Number(scoreEls[activePlayer].textContent) + 1;
+      panel.dataset.owner = color;
+      scoreEls[color].textContent = Number(scoreEls[color].textContent) + 1;
+      playColorSound(color);
 
       const remaining = board.querySelectorAll(".panel:not(.taken)").length;
       if (remaining === 0) {
         message.textContent = "全パネル獲得済み！ゲーム終了です。";
-        activePlayer = null;
-        playerEls.forEach((el) => el.classList.remove("active"));
       } else {
-        message.textContent = `${labelFor(activePlayer)}が ${panel.dataset.number} を獲得しました。次の正解者を選んでください。`;
-        activePlayer = null;
-        playerEls.forEach((el) => el.classList.remove("active"));
+        message.textContent = `${labelFor(color)}が ${panel.dataset.number} を獲得しました。次の正解者を選んでください。`;
       }
+      activePlayer = null;
+      playerEls.forEach((el) => el.classList.remove("active"));
     }
 
     function resetGame() {
